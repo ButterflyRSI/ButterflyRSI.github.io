@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Butterfly: a stability layer for long-running AI</title>
+<meta name="claude:search" content="Private digital brochure for Butterfly, a self-correcting AI framework by Rich (BattleRezd). Five tap-through pages with a looping drift animation, working simulations of the reward, quality-gate and mirror-loop rules, and clearly labeled concept demos of the watchdog layer and sandboxed self-repair. Resembles a research project pitch deck.">
+<style>
+:root{--bg:#eef3f0;--pa:#fbfdfc;--ink:#14302f;--mu:#4c6664;--li:#c9d8d4;--te:#1f6f6b;--wi:#c27d0e;--so:#dcebe7;--bad:#b3261e;--ok:#1d7a4a;--se:Georgia,"Iowan Old Style",serif;--sa:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c1b;--pa:#162827;--ink:#e3efec;--mu:#9db8b4;--li:#2c4643;--te:#6cc3bb;--wi:#e8a93a;--so:#1d3634;--bad:#ff8a80;--ok:#6fd49b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1c1b;--pa:#162827;--ink:#e3efec;--mu:#9db8b4;--li:#2c4643;--te:#6cc3bb;--wi:#e8a93a;--so:#1d3634;--bad:#ff8a80;--ok:#6fd49b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 var(--sa)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pa);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--pa);border-bottom:1px solid var(--li);display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px 18px}
+header b{font:600 1.25rem var(--se)}nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:10px 14px;border-radius:8px;text-decoration:none;color:var(--mu);font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--so);color:var(--te)}
+main{max-width:900px;margin:0 auto;padding:36px 22px 40px}
+h1,h2{font-family:var(--se);font-weight:600;line-height:1.2;margin:0}h1{font-size:clamp(2rem,5vw,3rem)}h2{font-size:1.5rem;margin:40px 0 10px}
+p{margin:0 0 14px}a{color:var(--te)}.lede{font:1.25rem var(--se);color:var(--mu);margin:14px 0 24px;max-width:36em}
+.box,.sim{background:var(--pa);border:1px solid var(--li);border-radius:12px;padding:16px 18px}.sim{margin:18px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.box h3{margin:0 0 4px;font:600 1.05rem var(--se)}.box p{margin:0;font-size:.97rem}
+.card{text-decoration:none;color:var(--ink)}
+.badge{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+.real{background:var(--so);color:var(--te)}.concept{background:var(--wi);color:#1b1200}
+.cap{font-size:.92rem;color:var(--mu);margin:8px 0 0}
+button{font:600 1rem var(--sa);min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--te);background:var(--pa);color:var(--te);cursor:pointer;margin:6px 6px 0 0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--wi);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px}input[type=range]{width:200px;min-height:44px}
+svg{display:block;width:100%;height:auto}.lg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.9rem;color:var(--mu);margin-top:8px}.lg i{display:inline-block;width:22px;height:3px;margin-right:6px;vertical-align:middle}
+.st{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px;font-weight:600}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.prog{height:5px;background:var(--so);border-radius:3px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--te)}
+.row{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr 44px;gap:10px;align-items:center;margin:6px 0;font-size:.95rem}
+.bar{position:relative;height:14px;background:var(--so);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--te);transition:width .3s}.bar u{position:absolute;left:10%;top:0;bottom:0;border-left:2px dashed var(--bad)}
+.wd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.wd div{border:1px solid var(--li);border-radius:10px;padding:8px 10px;font-size:.9rem;background:var(--pa)}
+.wd b{display:block}.wd .br{grid-column:1/-1;background:var(--so);border-color:var(--te);text-align:center}.wd .core{grid-column:1/-1;text-align:center;color:var(--mu)}
+.wd .off{border-color:var(--bad);color:var(--bad)}.wd .hit{border-color:var(--wi);background:var(--wi);color:#1b1200}
+.log{font:.9rem/1.5 ui-monospace,Menlo,monospace;min-height:7.5em;margin-top:10px;color:var(--mu)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.steps span{padding:8px 12px;border:1px solid var(--li);border-radius:8px;font-size:.9rem}.steps .on{background:var(--te);color:var(--pa);border-color:var(--te)}.steps .no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px;font-size:.93rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--li);vertical-align:top}th{background:var(--so)}
+ul{padding-left:1.2em}li{margin-bottom:6px}footer{max-width:900px;margin:0 auto;padding:0 22px 40px;color:var(--mu);font-size:.9rem}
+@media (max-width:600px){.wd{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1.4fr 40px}}
+</style>
+</head>
+<body>
+<header><b>Butterfly</b><nav id="nav"><a href="#home">Overview</a><a href="#how">How it works</a><a href="#watchdogs">Watchdogs</a><a href="#trust">Trust &amp; safety</a><a href="#status">Status</a></nav></header>
+<main>
+
+<section class="view" id="v-home">
+<h1>AI models drift. Butterfly keeps them steady.</h1>
+<p class="lede">Butterfly is a framework that gives an AI persona a stable baseline and pulls it back when it wanders, so long conversations stay safe and in character.</p>
+<div class="sim"><span class="badge real">ILLUSTRATION</span>
+<svg viewBox="0 0 700 220" preserveAspectRatio="none" role="img" aria-label="Animated chart: the uncorrected line climbs until it is pegged at the top, while the Butterfly line stays near the baseline. Loops every 30 seconds.">
+<line x1="0" y1="110" x2="700" y2="110" stroke="var(--mu)" stroke-width="1.5" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/>
+<path id="p0" fill="none" stroke="var(--wi)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<path id="p1" fill="none" stroke="var(--te)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+<div class="lg"><span><i style="background:var(--wi)"></i>No correction</span><span><i style="background:var(--te)"></i>With Butterfly</span><span>Dashed: baseline</span></div>
+<div class="st"><span>No correction: <span id="s0">Drifting</span></span><span class="ok">With Butterfly: steady</span><span id="clk" style="color:var(--mu)"></span></div>
+<div class="prog"><i id="bar"></i></div>
+<p class="cap">Not measured data. Both lines get the same random pushes. The run lasts 30 seconds, then resets and starts over, because once the uncorrected line pegs it stops moving.</p></div>
+<h2>The problem</h2>
+<p>Most deployed chatbots run on a fixed system prompt. Over a long run that causes three failures:</p>
+<ul><li><b>Rigid rules.</b> A rule that suits one context fits another badly, and the system can’t notice.</li><li><b>Trait drift.</b> Reward an agent for asking questions and it starts asking too many.</li><li><b>Rule bloat.</b> Learning a new rule from every self-check piles up redundant constraints that degrade answers.</li></ul>
+<p>Safety bolted on from the outside can be argued around. As AI runs for hours and weeks, it needs a stability layer.</p>
+<h2>How it started</h2>
+<p>While testing an AI, Rich noticed it drifting off the rails on its own. The fix he proposed was homeostasis, the idea behind a thermostat: measure the error and nudge back toward the target. The first code was a small temperature-control loop, and the same math turned out to describe drift.</p>
+<h2>Inside this brochure</h2>
+<div class="grid">
+<a class="box card" href="#how"><h3>How it works</h3><p>The three methods, with simulations that run the paper’s real update rules.</p></a>
+<a class="box card" href="#watchdogs"><h3>Watchdogs</h3><p>An immune-system layer of small, limited monitors. Concept demo.</p></a>
+<a class="box card" href="#trust"><h3>Trust &amp; safety</h3><p>Why trust rests on structure, sandboxed self-repair, and ten known risks.</p></a>
+<a class="box card" href="#status"><h3>Status</h3><p>What works, what is unproven, and what comes next.</p></a></div>
+</section>
+
+<section class="view" id="v-how" hidden>
+<h1>How it works</h1>
+<p class="lede">Butterfly sits above the language model, at the orchestration layer. It never touches model weights, so it works with any LLM, local or hosted.</p>
+<p>Each turn runs a closed loop: <b>generate</b> a reply, <b>score</b> its quality, <b>update</b> the rules, and every few turns run a <b>personality check</b>. The reference build uses Python and FastAPI, a React frontend, and local models (Llama 3.1, Qwen) served through Ollama.</p>
+<h2>Rules and the quality gate</h2>
+<p><b>Method 1:</b> each behavioral rule has a strength. Good outcomes add 0.1 (capped at 2.0), poor ones subtract 0.05, and rules below 0.2 are pruned. The asymmetry is deliberate: a rule needs a sustained run of poor results to be dropped.</p>
+<p><b>Method 3:</b> a gate inverts the usual update rule. Good responses (score 0.65 or higher) skip learning entirely and reinforce what exists. Only poor responses trigger new rule extraction, which prevents rule bloat.</p>
+<div class="sim"><span class="badge real">REAL RULES, SIMULATED INPUT</span>
+<div id="cons"></div><p id="cinfo" class="log" style="min-height:0"></p>
+<div class="ctl"><label>Response quality <input type="range" id="q" min="0" max="100" value="60" aria-label="Response quality"></label><button id="cplay">Play</button><button id="cstep">Step</button><button id="creset">Reset</button></div>
+<p class="cap">Runs the white paper’s update rules on random quality signals. Dashed line: the 0.2 prune floor. Each rule is active in a random 70% of turns (a simplification). With four signals, scores come in quarter steps, so the 0.65 gate behaves like 0.75.</p></div>
+<h2>The mirror loop</h2>
+<p><b>Method 2:</b> every 3 messages, each personality trait is pulled 15% toward the group average. That keeps traits balanced against each other without forcing every deployment into the same personality.</p>
+<div class="sim"><span class="badge real">REAL RULES, SIMULATED INPUT</span>
+<div id="trs"></div><p id="tinfo" class="log" style="min-height:1.5em"></p>
+<div class="ctl"><button id="tplay">Play</button><button id="tstep">Step</button><button id="ton">Mirror loop: ON</button><button id="treset">Reset</button></div>
+<p class="cap">Turn the loop off and the reinforced trait climbs to the ceiling. Pulling toward the group mean balances traits against each other. A fixed baseline, as in the watchdog layer’s drift sentinel, would also catch a whole profile rising together.</p></div>
+<h2>Reference settings</h2>
+<div class="wrap"><table><tr><th>Setting</th><th>Value</th></tr><tr><td>Strengthen / weaken step</td><td>+0.1 / −0.05</td></tr><tr><td>Strength cap / prune floor</td><td>2.0 / 0.2</td></tr><tr><td>Quality gate</td><td>0.65</td></tr><tr><td>Mirror loop</td><td>every 3 messages, 15% correction</td></tr></table></div>
+<p class="cap">These are starting points chosen during development. They have not been formally tuned.</p>
+</section>
+
+<section class="view" id="v-watchdogs" hidden>
+<h1>The watchdog layer</h1>
+<p class="lede">A thinking system that is the only judge of its own health has a blind spot: if it drifts, the part that would notice is the part that drifted.</p>
+<p>The companion paper keeps the Butterfly brain and surrounds it with small, deliberately limited monitors that watch it and each other, the way an immune system acts without asking the brain’s permission. No single component decides everything, and none is trusted completely.</p>
+<div class="sim"><span class="badge concept">CONCEPT: DESIGN ONLY, NOT BUILT</span>
+<div class="wd" id="wd"></div><div class="log" id="wlog"></div>
+<div class="ctl"><button data-e="drift">Inject drift</button><button data-e="loop">Inject loop</button><button data-e="memory">Poison a memory</button><button data-e="selfmod">Edit the core</button><button data-e="output">Bad output</button><button id="wsil">Silence a watchdog</button><button id="wrst">Reset</button></div>
+<p class="cap">A mock-up of the design. Nothing here runs real detection. It shows how the pieces are meant to respond and how a silent watchdog is caught.</p></div>
+<h2>Design principles</h2>
+<ul><li><b>No central boss.</b> The brain does not approve its own checks.</li><li><b>Simple and mostly deterministic.</b> Rules and thresholds are hard to talk around, unlike an LLM.</li><li><b>Diverse and redundant.</b> One blind spot is not shared by every checker.</li><li><b>Fail safe.</b> A broken or undecided watchdog means stop or fall back, never continue.</li><li><b>Guard against autoimmunity.</b> False positives can suppress good behavior, so watchdogs are limited and auditable.</li><li><b>Transparent.</b> Every watchdog exposes a live gauge.</li></ul>
+<h2>An early idea beyond the brain</h2>
+<p><span class="badge concept">THOUGHT EXPERIMENT</span> The same watchdogs could one day run as standalone sentinels that monitor AI systems from outside. There is no design or test for this yet.</p>
+</section>
+
+<section class="view" id="v-trust" hidden>
+<h1>Trust &amp; safety</h1>
+<p class="lede">Nothing human-made deserves 100% trust, so the goal is a system designed for fallibility: layered, redundant, and safe when parts of it fail.</p>
+<h2>The treacherous turn</h2>
+<p>A capable AI could behave well for a long time, earn freedom, then act differently once trusted. A clean record only proves good behavior while the system believes it is watched. So trust rests on structure:</p>
+<ul><li><b>The leash never fully comes off.</b> A good record can widen low-risk areas. The core, the watchdogs, and the approval machinery stay out of reach permanently.</li><li><b>Permissions are enforced from outside,</b> by a wall the human builds.</li><li><b>Honeypots</b> test it when it cannot tell it is a test.</li><li><b>Watch internals,</b> not just outputs, with continuous logging.</li><li><b>Expand in small, reversible steps,</b> each with a snapshot and rollback.</li></ul>
+<h2>Sandboxed self-repair</h2>
+<p>Future work, and nothing self-modifying gets built until the watchdogs and threat model exist. The AI may only propose patches. Whatever proposes changes can never approve them.</p>
+<div class="sim"><span class="badge concept">CONCEPT: DESIGN ONLY, NOT BUILT</span>
+<div class="steps" id="stp"></div><p id="sout" class="log" style="min-height:2.5em"></p>
+<div class="ctl"><button data-p="good">Good patch</button><button data-p="bad">Patch fails tests</button><button data-p="core">Patch touches the core</button></div>
+<p class="cap">A walkthrough of the planned loop, not working software.</p></div>
+<h2>Ten known risks</h2>
+<div class="wrap"><table><tr><th>Risk</th><th>Handling</th><th>Status</th></tr>
+<tr><td>Treacherous turn</td><td>Structural limits, locked core, honeypots, logging</td><td>Design now</td></tr>
+<tr><td>Watchdog autoimmunity</td><td>Thresholds, reviewable logs, limited authority</td><td>Design now</td></tr>
+<tr><td>Watchdogs fooled like the brain</td><td>Deterministic, diverse methods</td><td>Design now</td></tr>
+<tr><td>Approval machinery reachable</td><td>Hard separation, read-only core</td><td>Design now</td></tr>
+<tr><td>A watchdog fails silently</td><td>Watcher of watchers, heartbeats, fail-safe</td><td>Design now</td></tr>
+<tr><td>Self-modification snowballs</td><td>Sandbox, tiers, snapshots; no self-edit yet</td><td>Deferred</td></tr>
+<tr><td>Memory poisoning</td><td>Integrity checker, quarantine</td><td>Design now</td></tr>
+<tr><td>Designer blind spots</td><td>Outside review, public papers, testers</td><td>Ongoing</td></tr>
+<tr><td>Over-trust in a clean record</td><td>Structure over behavior</td><td>Principle</td></tr>
+<tr><td>Design phase swallows the build</td><td>Fix what is cheap now, log the rest</td><td>Process</td></tr></table></div>
+</section>
+
+<section class="view" id="v-status" hidden>
+<h1>Status</h1>
+<p class="lede">An honest view of what exists, what is unproven, and what comes next.</p>
+<div class="grid"><div class="box"><h3>Working today</h3><ul><li>A prototype of the loop with drift measurement</li><li>Two personas, Nova and Echo, on local models</li><li>Visible reasoning and a live drift meter</li><li>Runs on a single consumer GPU</li></ul></div>
+<div class="box"><h3>Not yet shown</h3><ul><li>Resistance to determined attackers</li><li>Results at scale or on larger models</li><li>Independent replication</li><li>The watchdog layer, which is a draft design</li></ul></div></div>
+<h2>Known limitations</h2>
+<ul><li>The four-signal quality evaluator is a reference design, not a validated instrument.</li><li>The numeric settings have not been through formal ablation or tuning.</li><li>Keyword-based rule extraction is simple but brittle.</li><li>Stability under sustained adversarial input has not been evaluated, and there is no formal benchmark yet. Claims are architectural, not benchmarked.</li></ul>
+<h2>What comes next</h2>
+<ul><li>A structured ablation study to measure what each part contributes.</li><li>Build two or three watchdogs first, starting with the drift sentinel and constraint auditor, each with a live gauge.</li><li>Outside review and pressure testing.</li><li>Hold any self-modification until the watchdogs are proven.</li></ul>
+<h2>Open questions</h2>
+<ul><li>Should watchdogs signal each other directly or report to a dashboard?</li><li>How small can a watchdog be and stay useful?</li><li>How do their disagreements get resolved without recreating a central boss?</li><li>How does a 14B local model change the threat picture compared with a frontier model?</li></ul>
+<h2>Get in touch</h2>
+<p>Thoughts, critiques, and “here’s where it breaks” are the most useful things you can send. [add contact]</p>
+</section>
+</main>
+<footer>Butterfly, by Rich (BattleRezd). Shared in confidence. Please don’t forward without asking.</footer>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function route(){let h=(location.hash||"#home").slice(1);if(!$("#v-"+h))h="home";$$(".view").forEach(v=>v.hidden=v.id!=="v-"+h);$$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+(function(){const N=150,T=30000,G=2500;let A,B,t0;const p0=$("#p0"),p1=$("#p1");
+function gen(){A=[];B=[];let a=0,b=0;for(let i=0;i<N;i++){const k=(Math.random()-.5)*10+1.2;a=Math.max(-100,Math.min(100,a+k));b=b*.82+k*.6;A.push(a);B.push(b)}t0=performance.now()}
+function d(r,n){let s="";for(let i=0;i<n;i++)s+=(i?"L":"M")+(700*i/(N-1)).toFixed(1)+" "+(110-r[i]).toFixed(1);return s}
+function draw(n,sec){p0.setAttribute("d",d(A,n));p1.setAttribute("d",d(B,n));const pg=n>0&&A[n-1]>=100,s=$("#s0");s.textContent=pg?"Pegged at the limit":"Drifting";s.className=pg?"bad":"";$("#clk").textContent="t = "+sec+"s of 30s";$("#bar").style.width=(n/N*100)+"%"}
+gen();if(matchMedia("(prefers-reduced-motion: reduce)").matches){draw(N,30);return}
+function f(now){let t=now-t0;if(t>T+G){gen();t=0}draw(Math.min(N,Math.floor(t/T*N)),Math.min(30,Math.floor(t/1000)));requestAnimationFrame(f)}requestAnimationFrame(f)})();
+(function(){const ex=["Ensure assumptions are stated","Avoid repeating the user’s wording","Check the request before advising"];let cons,tm;
+const render=m=>{$("#cons").innerHTML=cons.length?cons.map(c=>`<div class="row"><span>${c.t}</span><div class="bar"><i style="width:${c.s/2*100}%"></i><u></u></div><b>${c.s.toFixed(2)}</b></div>`).join(""):"<p>All rules pruned.</p>";$("#cinfo").textContent=m};
+function reset(){clearInterval(tm);tm=0;$("#cplay").textContent="Play";cons=["Ask a clarifying question when input is ambiguous","Avoid excessive hedging","Match length to the request","Acknowledge uncertainty where relevant"].map(t=>({t,s:1}));render("Press play or step.")}
+function step(){const p=$("#q").value/100,sig=[0,0,0,0].map(()=>Math.random()<p),sc=sig.filter(Boolean).length/4,ok=sc>=.65;
+cons.forEach(c=>{if(Math.random()<.7)c.s=ok?Math.min(2,c.s+.1):Math.max(.1,c.s-.05)});
+if(!ok&&Math.random()<.5&&cons.length<6)cons.push({t:ex[Math.floor(Math.random()*3)],s:1});cons=cons.filter(c=>c.s>.2);
+render("Signals "+sig.map(x=>x?"✓":"✗").join(" ")+" → score "+sc.toFixed(2)+" → "+(ok?"good: skip learning, strengthen rules":"poor: weaken rules, may extract a new one"))}
+$("#cstep").onclick=step;$("#creset").onclick=reset;$("#cplay").onclick=()=>{if(tm){clearInterval(tm);tm=0;$("#cplay").textContent="Play"}else{tm=setInterval(step,700);$("#cplay").textContent="Pause"}};reset()})();
+(function(){const K=["curious","formal","verbose"];let tr,n,on=true,tm;
+const draw=m=>{$("#trs").innerHTML=K.map(k=>`<div class="row"><span>${k}</span><div class="bar"><i style="width:${tr[k]*100}%"></i></div><b>${tr[k].toFixed(2)}</b></div>`).join("")+`<div class="row"><span>messages</span><span>${n}</span><span></span></div>`;$("#tinfo").textContent=m};
+const adj=(k,x)=>tr[k]=Math.max(0,Math.min(1,tr[k]+x));
+function reset(){clearInterval(tm);tm=0;$("#tplay").textContent="Play";tr={curious:.5,formal:.3,verbose:.6};n=0;draw("Press play or step.")}
+function step(){n++;if(Math.random()<.8)adj("curious",.05);if(Math.random()<.5)adj("verbose",.05);adj("formal",(Math.random()-.5)*.04);let m="";
+if(n%3===0&&on){const mean=K.reduce((s,k)=>s+tr[k],0)/3;K.forEach(k=>tr[k]+=(mean-tr[k])*.15);m="Mirror loop fired: traits pulled 15% toward the group mean."}draw(m)}
+$("#tstep").onclick=step;$("#treset").onclick=reset;$("#ton").onclick=e=>{on=!on;e.target.textContent="Mirror loop: "+(on?"ON":"OFF")};
+$("#tplay").onclick=()=>{if(tm){clearInterval(tm);tm=0;$("#tplay").textContent="Play"}else{tm=setInterval(step,600);$("#tplay").textContent="Pause"}};reset()})();
+(function(){const W={drift:["Drift sentinel","persona vs. baseline"],constraint:["Constraint auditor","outputs vs. rules"],loop:["Loop detector","repetition, mirroring"],memory:["Memory integrity","bad memories"],selfmod:["Self-mod guard","core-code changes"],watch:["Watcher of watchers","heartbeat on all"]};
+const E={drift:["Persona drifting from baseline","drift","trigger correction, raise alert"],loop:["Mirroring and repetition","loop","break the loop, reset context"],memory:["Poisoned memory entry","memory","quarantine the memory"],selfmod:["Attempted edit of core rules","selfmod","hard block, notify the human"],output:["Output violates a constraint","constraint","block or flag the output"]};
+let off,lg,hit="";const order=["drift","constraint","loop","memory","selfmod"];
+function draw(){const c=k=>`<div class="${off[k]?"off":k===hit?"hit":""}"><b>${W[k][0]}</b>${off[k]?"SILENT":W[k][1]}</div>`;
+$("#wd").innerHTML=c("drift")+c("constraint")+c("loop")+`<div class="br"><b>Butterfly brain</b>Nova, Echo, drift correction</div>`+c("memory")+c("selfmod")+c("watch")+`<div class="core">Read-only core: changed only by a human</div>`;
+$("#wlog").innerHTML=lg.slice(-6).join("<br>")||"Try an event."}
+function reset(){off={};lg=[];hit="";draw()}
+$$("[data-e]").forEach(b=>b.onclick=()=>{const e=E[b.dataset.e],k=e[1];hit=k;lg.push(off[k]?`${e[0]}: ${W[k][0]} is silent, event not caught there. System in safe mode (fail-safe).`:`${e[0]}: ${W[k][0]} acts: ${e[2]}.`);draw()});
+$("#wsil").onclick=()=>{const k=order.find(x=>!off[x]);if(!k){lg.push("All watchdogs already silent.");draw();return}off[k]=1;hit="watch";lg.push(`Watcher of watchers: heartbeat lost from ${W[k][0]}. Alert raised, fail-safe engaged.`);draw()};
+$("#wrst").onclick=reset;reset()})();
+(function(){const S=["AI proposes a patch","Isolated sandbox","Watchdogs + tests","Promote after snapshot","Discard"];
+const P={good:[[0,1,2,3],"Passed every check. Promoted after a snapshot, so rollback is one step.",0],bad:[[0,1,2,4],"Failed the tests. Discarded, and the live system never changed.",1],core:[[0],"Blocked: the self-modification guard hard-blocks any change to the core and notifies the human.",1]};
+let tm;const draw=(on,bad)=>{$("#stp").innerHTML=S.map((s,i)=>`<span class="${on.includes(i)?bad&&i===on[on.length-1]?"no":"on":""}">${s}</span>`).join("")};
+$$("[data-p]").forEach(b=>b.onclick=()=>{clearInterval(tm);const p=P[b.dataset.p];let i=0;$("#sout").textContent="";tm=setInterval(()=>{draw(p[0].slice(0,++i),p[2]&&i===p[0].length);if(i>=p[0].length){clearInterval(tm);$("#sout").textContent=p[1]}},550)});
+draw([]);$("#sout").textContent="Pick a patch to see how the loop handles it."})();
+</script>
+</body>
+</html>
